@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interprète de Rêves</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e3a8a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .cloud-icon {
+            width: 80px;
+            height: 60px;
+            background: rgba(167, 139, 250, 0.3);
+            border-radius: 50px;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(167, 139, 250, 0.2);
+        }
+
+        .cloud-icon::before {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: rgba(167, 139, 250, 0.4);
+            border-radius: 50%;
+            top: -15px;
+            left: 15px;
+        }
+
+        .cloud-icon::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: rgba(167, 139, 250, 0.4);
+            border-radius: 50%;
+            top: -10px;
+            right: 20px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5em;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1em;
+        }
+
+        .card {
+            background: rgba(109, 40, 217, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: white;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            background: rgba(30, 27, 75, 0.5);
+            color: white;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: rgba(167, 139, 250, 0.6);
+            background: rgba(30, 27, 75, 0.7);
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.6);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-card {
+            background: rgba(30, 27, 75, 0.5);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            color: white;
+            line-height: 1.8;
+        }
+
+        .result-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #c4b5fd;
+            font-weight: 600;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 20px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(167, 139, 250, 0.3);
+            border-top-color: #a78bfa;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid rgba(220, 38, 38, 0.4);
+            color: #fca5a5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .history {
+            margin-top: 40px;
+        }
+
+        .history-title {
+            color: white;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .history-item {
+            background: rgba(30, 27, 75, 0.3);
+            border: 1px solid rgba(167, 139, 250, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(30, 27, 75, 0.5);
+            border-color: rgba(167, 139, 250, 0.4);
+        }
+
+        .history-dream {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .history-date {
+            color: rgba(167, 139, 250, 0.8);
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="cloud-icon"></div>
+            <h1>Interprète de rêves</h1>
+            <p class="subtitle">Partagez votre rêve, découvrez sa signification ✨</p>
+        </div>
+
+        <div class="card">
+            <div class="input-section">
+                <label for="dreamInput">Parlez-moi de votre rêve...</label>
+                <textarea 
+                    id="dreamInput" 
+                    placeholder="Décrivez votre rêve avec autant de détails que vous pouvez vous rappeler... 💭"
+                ></textarea>
+            </div>
+
+            <button id="interpretBtn" onclick="interpretDream()">Interpréter le rêve</button>
+
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p style="margin-top: 10px;">Analyse de votre rêve en cours...</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="result-section" id="resultSection">
+                <div class="result-card">
+                    <div class="result-title">🌙 Interprétation de votre rêve</div>
+                    <div id="interpretation"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="history" id="historySection" style="display: none;">
+            <h2 class="history-title">Historique de vos rêves</h2>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        let dreamHistory = [];
+
+        async function interpretDream() {
+            const dreamText = document.getElementById('dreamInput').value.trim();
+            const interpretBtn = document.getElementById('interpretBtn');
+            const loading = document.getElementById('loading');
+            const resultSection = document.getElementById('resultSection');
+            const interpretation = document.getElementById('interpretation');
+            const errorDiv = document.getElementById('error');
+
+            if (!dreamText) {
+                showError("Veuillez décrire votre rêve pour obtenir une interprétation.");
+                return;
+            }
+
+            // Reset UI
+            errorDiv.style.display = 'none';
+            resultSection.style.display = 'none';
+            loading.style.display = 'block';
+            interpretBtn.disabled = true;
+
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        messages: [{
+                            role: 'user',
+                            content: `Tu es un interprète de rêves bienveillant et perspicace. Analyse ce rêve et fournis une interprétation détaillée en français qui explore:
+1. Les symboles principaux et leur signification
+2. Les émotions sous-jacentes
+3. Les connexions possibles avec la vie éveillée
+4. Des insights psychologiques
+
+Rêve à interpréter: ${dreamText}
+
+Fournis une interprétation complète, nuancée et empathique.`
+                        }]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erreur lors de la communication avec l\'IA');
+                }
+
+                const data = await response.json();
+                const interpretationText = data.content
+                    .filter(item => item.type === 'text')
+                    .map(item => item.text)
+                    .join('\n');
+
+                interpretation.innerHTML = interpretationText.replace(/\n/g, '<br><br>');
+                resultSection.style.display = 'block';
+
+                // Add to history
+                addToHistory(dreamText, interpretationText);
+
+            } catch (error) {
+                showError("Une erreur s'est produite. Veuillez réessayer dans quelques instants.");
+                console.error('Error:', error);
+            } finally {
+                loading.style.display = 'none';
+                interpretBtn.disabled = false;
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function addToHistory(dream, interpretation) {
+            const historyItem = {
+                dream: dream,
+                interpretation: interpretation,
+                date: new Date().toLocaleString('fr-FR')
+            };
+
+            dreamHistory.unshift(historyItem);
+            if (dreamHistory.length > 10) {
+                dreamHistory.pop();
+            }
+
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historySection = document.getElementById('historySection');
+            const historyList = document.getElementById('historyList');
+
+            if (dreamHistory.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+
+            historySection.style.display = 'block';
+            historyList.innerHTML = dreamHistory.map((item, index) => `
+                <div class="history-item" onclick="loadHistoryItem(${index})">
+                    <div class="history-dream">${item.dream}</div>
+                    <div class="history-date">${item.date}</div>
+                </div>
+            `).join('');
+        }
+
+        function loadHistoryItem(index) {
+            const item = dreamHistory[index];
+            document.getElementById('dreamInput').value = item.dream;
+            document.getElementById('interpretation').innerHTML = item.interpretation.replace(/\n/g, '<br><br>');
+            document.getElementById('resultSection').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Allow Enter+Shift for new line, Enter alone to submit
+        document.getElementById('dreamInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                interpretDream();
+            }
+        });
+    </script>
+</body>
+</html>
